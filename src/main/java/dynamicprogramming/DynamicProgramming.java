@@ -49,8 +49,14 @@ public class DynamicProgramming<S extends State> {
         // otherwise, solve for all successor states then store and return the best value
         // note that the problem might be a maximization or a minimization
          // return 0;
+        // if(model.isBaseCase(state)) {
+        //     return model.getBaseCaseValue(state);
+        // }
         if(model.isBaseCase(state)) {
-            return model.getBaseCaseValue(state);
+        double value = model.getBaseCaseValue(state);
+        table.put(state, value);
+        return value;
+    
         }
 
         if(table.containsKey(state)) {
@@ -67,9 +73,12 @@ public class DynamicProgramming<S extends State> {
 
         for(Transition<S> t : model.getTransitions(state)) {
 
+            // double value =
+            //         t.getValue()
+            //         + getValueForState(t.getSuccessor());
             double value =
-                    t.getValue()
-                    + getValueForState(t.getSuccessor());
+                t.getValue()
+                + table.get(t.getSuccessor());
 
             if(model.isMaximization()) {
                 best = Math.max(best,value);
