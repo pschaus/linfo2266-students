@@ -28,7 +28,10 @@ public class DynamicProgramming<S extends State> {
         // TODO compute the solution for the root state of the model
 
         // TODO rebuild and return the solution
-         return null;
+        getValueForState(model.getRootState());
+
+        return rebuildSolution();
+         // return null;
     }
 
     /**
@@ -45,7 +48,39 @@ public class DynamicProgramming<S extends State> {
 
         // otherwise, solve for all successor states then store and return the best value
         // note that the problem might be a maximization or a minimization
-         return 0;
+         // return 0;
+        if(model.isBaseCase(state)) {
+            return model.getBaseCaseValue(state);
+        }
+
+        if(table.containsKey(state)) {
+            return table.get(state);
+        }
+
+        double best;
+
+        if(model.isMaximization()) {
+            best = Double.NEGATIVE_INFINITY;
+        } else {
+            best = Double.POSITIVE_INFINITY;
+        }
+
+        for(Transition<S> t : model.getTransitions(state)) {
+
+            double value =
+                    t.getValue()
+                    + getValueForState(t.getSuccessor());
+
+            if(model.isMaximization()) {
+                best = Math.max(best,value);
+            } else {
+                best = Math.min(best,value);
+            }
+        }
+
+        table.put(state,best);
+
+        return best;
     }
 
     /**
@@ -54,7 +89,56 @@ public class DynamicProgramming<S extends State> {
      */
     private Solution rebuildSolution() {
         // TODO rebuild solution by traversing the table
-         return null;
+         // return null;
+         // TODO rebuild solution by traversing the table
+        //  return null;
+
+        List<Integer> decisions = new LinkedList<>();
+
+        S current = model.getRootState();
+
+        double objective = table.get(current);
+
+        while(!model.isBaseCase(current)) {
+
+            Transition<S> bestTransition = null;
+
+            double bestValue;
+
+            if(model.isMaximization()) {
+                bestValue = Double.NEGATIVE_INFINITY;
+            } else {
+                bestValue = Double.POSITIVE_INFINITY;
+            }
+
+            for(Transition<S> t : model.getTransitions(current)) {
+
+                double value =
+                        t.getValue()
+                        + table.get(t.getSuccessor());
+
+                if(model.isMaximization()) {
+
+                    if(value > bestValue) {
+                        bestValue = value;
+                        bestTransition = t;
+                    }
+
+                } else {
+
+                    if(value < bestValue) {
+                        bestValue = value;
+                        bestTransition = t;
+                    }
+                }
+            }
+
+            decisions.add(bestTransition.getDecision());
+
+            current = bestTransition.getSuccessor();
+    }
+
+    return new Solution(objective, decisions);
     }
 
 }
